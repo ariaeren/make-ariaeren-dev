@@ -1,0 +1,22 @@
+{
+  "updated": "2026-12-02T13:24:02.638981+00:00",
+  "slots": {
+    "1": {
+      "model": "alibaba-token-plan/deepseek-v4.1-flash",
+      "provider": "alibaba-token-plan"
+    },
+    "2": {
+      "model": "alibaba-token-plan/deepseek-v4.1-flash",
+      "provider": "alibaba-token-plan"
+    },
+    "3": {
+      "model": "alibaba-token-plan/qwen3.8-flash",
+      "provider": "alibaba-token-plan"
+    },
+    "4": {
+      "model": "alibaba-token-plan/qwen3.8-flash",
+      "provider": "alibaba-token-plan"
+    }
+  },
+  "source": "owner: model unchanged (revert slot1)"
+}

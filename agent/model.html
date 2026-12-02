@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Ganti Model AI — @ariaeren</title>
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--face:#ece9d8;--line:#7f9db9;--ink:#000;--muted:#555;--ok:#2d7a2a;--warn:#b8860b;--bad:#b00000}
+body{font:13px/1.5 Tahoma,Verdana,sans-serif;color:var(--ink);background:#3a6ea5;min-height:100vh;padding:8px}
+.win{max-width:900px;margin:0 auto;background:var(--face);border:1px solid #0a246a;border-radius:6px 6px 0 0;overflow:hidden;box-shadow:2px 3px 12px rgba(0,0,0,.4)}
+.tb{height:30px;display:flex;align-items:center;gap:6px;padding:0 8px;color:#fff;font-weight:bold;background:linear-gradient(180deg,#0c4fb0,#3f8ee8 48%,#0a5cc4);text-shadow:1px 1px 1px #17458f}
+.tb .t{flex:1;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.body{padding:12px}
+h1{font-size:16px;color:#0a3a86;margin-bottom:6px}
+.sub{color:var(--muted);font-size:12px;margin-bottom:10px;line-height:1.55}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:11px}
+.badge{display:inline-block;padding:2px 8px;border-radius:8px;font-weight:bold;font-size:10px;color:#fff}
+.badge.best{background:var(--ok)}.badge.ok{background:#3a72c8}.badge.warn{background:var(--warn)}.badge.hidden{background:#777}
+.card{background:#fff;border:1px solid var(--line);padding:12px;margin-bottom:10px;border-radius:2px}
+.k{font-size:12px;display:flex;justify-content:space-between;gap:6px;align-items:baseline}
+.k .nm{font-weight:bold}
+.st{font-weight:bold;font-size:12px}.st.on{color:var(--ok)}.st.cool{color:var(--warn)}.st.off{color:#8a8a8a}.st.bad{color:var(--bad)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+select{font:13px Tahoma;padding:6px;border:1px solid var(--line);background:#fff;flex:1;min-width:230px;max-width:100%}
+button{font:bold 13px Tahoma;padding:7px 14px;border:1px solid #1a4d9c;border-radius:3px;background:linear-gradient(180deg,#5aa0ee,#1b6ad0);color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:#0a3a86;border-color:var(--line)}
+button.preset{background:#e8f5e8;color:#1a5a1a;border-color:var(--ok);font-weight:normal;padding:5px 10px;font-size:12px}
+.meta{color:var(--muted);font-size:12px;margin-top:6px}
+.reason{font-size:12px;color:var(--muted);margin-top:4px}
+.denied{margin-top:8px;padding:7px 10px;border:1px solid var(--bad);background:#fdeaea;color:var(--bad);font-size:12px;font-weight:bold}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.presets .lbl{font-size:11px;color:var(--muted);width:100%}
+.msg{margin-top:10px;padding:9px;border:1px solid #e6c200;background:#fff8d8;font-size:13px;display:none}
+.msg.ok{border-color:var(--ok);background:#e8f5e8}
+.note{color:var(--muted);font-size:11px;margin-top:12px;line-height:1.55}
+@media(max-width:600px){.row{flex-direction:column;align-items:stretch}select{min-width:0}}
+</style></head><body>
+<div class="win">
+ <div class="tb"><span>⚙</span><div class="t">Kendali Model AI — @ariaeren</div></div>
+ <div class="body">
+  <h1>Ganti "otak" tiap agen di sini</h1>
+  <div class="sub">
+   Setiap slot punya satu agen yang sedang mengerjakan bounty. Halaman ini mengganti model AI yang dipakai agen —
+   <b>pekerjaannya tidak hilang</b>, yang berubah hanya modelnya. Model yang sedang bermasalah atau tidak terpasang
+   kuncinya sudah <b>disembunyikan</b> dari daftar, jadi apa pun yang kamu pilih di sini pasti bisa dipakai.
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="row" style="margin:0 0 12px"><button class="ghost" id="reloadCat">Muat ulang katalog</button><span class="muted tiny">Tidak auto-refresh. Klik ini setelah menambah model di /connect.</span></div>
+  <div class="card">
+   <div class="k"><span class="nm">🧠 Koordinator — otak pengambil keputusan</span></div>
+   <div class="sub" style="margin:4px 0">Model ini membaca blackboard, menulis direktif work/improve/submit/wait/block untuk semua slot. Ganti di sini tanpa mengubah worker.</div>
+   <div class="meta">Model sekarang: <strong id="coordCur">—</strong></div>
+   <div class="row"><select id="coordModel"></select><button id="applyCoord">Pakai untuk koordinator</button><button class="ghost" id="resetCoord">Kembali ke bawaan</button></div>
+   <div class="reason" id="coordReason"></div>
+  </div>
+  <div id="slots"></div>
+  <div class="card">
+   <div class="k"><span class="nm">Ganti model SEMUA slot sekaligus</span></div>
+   <div class="sub" style="margin:4px 0">Dipakai kalau mau meratakan semuanya ke satu model yang sama.</div>
+   <div class="row"><select id="allModel"></select><button id="applyAll">Pakai untuk semua slot</button><button class="ghost" id="resetAll">Kembalikan semua ke bawaan</button></div>
+  </div>
+  <div class="card" id="agentCtl">
+   <div class="k"><span class="nm">Kontrol semua agent</span><span id="agentCtlState" class="st off">—</span></div>
+   <div class="sub" style="margin:4px 0">Hentikan semua agent tanpa melepas klaim/repo/sesi. Lanjutkan untuk resume otomatis.</div>
+   <div class="row">
+    <button id="stopAll" style="background:linear-gradient(180deg,#e06a6a,#b02020);border-color:#8a1010">Hentikan semua agent</button>
+    <button id="startAll" class="ghost">Lanjutkan semua agent</button>
+   </div>
+   <div class="meta" id="agentCtlMeta"></div>
+  </div>
+  <div class="msg" id="msg"></div>
+  <div class="note" id="note"></div>
+ </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const base=id=>String(id||'').split('#')[0];
+const ROLE={ 'rank-1-code':'Pemburu juara 1 (kode/game/trading)', 'daily-growth':'Penulis konten harian', 'daily-code':'Pembangun kode harian', 'image-artist':'Seniman gambar (dibuat lewat kode)' };
+const VLBL={ recommended:'★ Paling cocok', allowed:'✓ Boleh dipakai', caution:'⚠ Boleh, ada catatan' };
+const COST=m=>(m.cost_input!=null&&+m.cost_input>0)?` ($${m.cost_input}/juta token)`:' (gratis)';
+let DATA={};
+function show(t,ok){const m=$('msg');m.style.display='block';m.className='msg'+(ok?' ok':'');m.innerHTML=t}
+function opts(models,sel){
+ const list=[...models];
+ let head='';
+ if(sel&&!list.some(m=>m.id===sel))head=`<option value="" disabled selected>— (model sekarang: ${esc(sel)} sedang bermasalah — pilih pengganti di bawah) —</option>`;
+ // Dikelompokkan per provider supaya model flash/varian lain mudah ditemukan (tidak terkubur di 68 opsi).
+ const groups=new Map();
+ for(const m of list){
+  if(m.label!=null){head+=`<option value="" disabled>${esc(m.label)}</option>`;continue;}
+  const p=String(m.id||'').split('/')[0]||'lain';
+  if(!groups.has(p))groups.set(p,[]);
+  groups.get(p).push(m);
+ }
+ const one=m=>{
+  const cur=m.id===sel?' selected':'';
+  const lbl=VLBL[m.verdict]||'✓ Boleh dipakai';
+  return `<option value="${esc(m.id)}"${cur}>${lbl} — ${esc(m.id)}${COST(m)}</option>`;
+ };
+ return head + [...groups.entries()].map(([p,ms])=>`<optgroup label="${esc(p)}">${ms.map(one).join('')}</optgroup>`).join('');
+}
+async function load(){
+ try{
+  const first=await fetch('/model/api/models?slot=1',{cache:'no-store'}).then(r=>r.json());
+  const slots=(first.current||[]).map(a=>a.slot); if(!slots.length)slots.push(1,2,3,4);
+  const all=await Promise.all(slots.map(s=>fetch('/model/api/models?slot='+s,{cache:'no-store'}).then(r=>r.json())));
+  DATA={};all.forEach(d=>{DATA[d.slot]=d});
+  const c=first.counts||{};
+  $('legend').innerHTML=`<span class="badge best">★ Paling cocok: ${c.recommended||0}</span><span class="badge ok">✓ Boleh: ${c.allowed||0}</span><span class="badge warn">⚠ Ada catatan: ${c.caution||0}</span><span class="badge hidden">Disembunyikan (tidak bisa dipakai): ${first.unavailable||0}</span>`;
+  const paused=!!first.paused; const running=(first.current||[]).filter(a=>a.running).length;
+  $('agentCtlState').textContent=paused?'DIHENTIKAN':(running?`${running} agent jalan`:'siaga');
+  $('agentCtlState').className='st '+(paused?'bad':running?'on':'off');
+  $('agentCtlMeta').textContent=paused?'Semua agent dihentikan owner. Klaim/repo/sesi aman.':'Tombol ini menghentikan/melanjutkan semua agent tanpa release klaim.';
+  const coordModel=String(first.coordinator?.model||'');
+  $('coordCur').textContent=coordModel||'—';
+  $('coordModel').innerHTML=opts(first.models||[],base(coordModel));
+  $('applyCoord').onclick=()=>{const m=$('coordModel').value;if(m)apply({coordinator:m})};
+  $('resetCoord').onclick=()=>{if(confirm('Kembalikan koordinator ke model bawaan? Tick berikutnya memakai model baru.'))apply({coordinatorReset:true})};
+  $('slots').innerHTML=all.map(d=>{
+   const a=(d.current||[]).find(x=>x.slot==d.slot)||{};
+   const cls=a.deniedModel?'bad':a.running?'on':/Cooldown|Jeda/.test(a.status||'')?'cool':'off';
+   const back=a.backoffUntil?` · lanjut otomatis ${new Date(a.backoffUntil).toLocaleString('id-ID')}`:'';
+   const cur=a.override||a.model;
+   const cm=(d.models||[]).find(m=>m.id===base(cur));
+   const presets=(d.presets||{})[d.slot]||[];
+   const den=a.deniedModel?`<div class="denied">✕ Model ${esc(base(a.deniedModel))} ditolak penyedianya. Silakan pilih model pengganti di bawah — cukup dari halaman ini.`:'';
+   const stTxt=a.deniedModel?'Model ditolak — perlu diganti':a.running?'Sedang bekerja':/Cooldown|Jeda/.test(a.status||'')?'Jeda sementara':'Tidak berjalan';
+   return `<div class="card">
+    <div class="k"><span class="nm">Slot ${d.slot} — ${esc(ROLE[a.role]||a.role||'agen')}</span><span class="st ${cls}">${esc(stTxt)}</span></div>
+    ${den}
+    <div class="meta">Model sekarang: <strong>${esc(cur||'—')}</strong>${a.override?' (pilihanmu sendiri)':' (bawaan)'}${back}</div>
+    <div class="row"><select id="m${d.slot}">${opts(d.models||[],base(cur))}</select><button data-slot="${d.slot}">Pakai model ini</button><button class="ghost" data-reset="${d.slot}">Kembali ke bawaan</button></div>
+    <div class="reason" id="r${d.slot}">${cm?esc(cm.reason):''}</div>
+    <div class="presets">${presets.length?`<span class="lbl">Pilihan cepat yang sudah teruji untuk slot ini:</span>`:''}${presets.map(p=>`<button class="preset" data-slot="${d.slot}" data-model="${esc(p)}">★ ${esc(p.split('/').pop())}</button>`).join('')}</div></div>`;
+  }).join('');
+  const strictest=DATA[1]||first;
+  const curAll=String(base((strictest.current||[])[0]?.model)||'');
+  $('allModel').innerHTML=opts(strictest.models||[],strictest.models?.some(m=>m.id===curAll)?curAll:'');
+  document.querySelectorAll('button[data-slot]').forEach(b=>b.onclick=()=>{
+   const s=b.dataset.slot; const model=b.dataset.model||$('m'+s).value; if(!model)return; apply({slot:Number(s),model});
+  });
+  document.querySelectorAll('button[data-reset]').forEach(b=>b.onclick=()=>{
+   if(!confirm('Kembalikan slot '+b.dataset.reset+' ke model bawaan? Pekerjaan agen tidak terganggu.'))return; apply({slot:Number(b.dataset.reset),reset:true});
+  });
+  document.querySelectorAll('select[id^=m]').forEach(sel=>{
+   sel.onchange=()=>{const s=sel.id.slice(1);const m=(DATA[s].models||[]).find(x=>x.id===sel.value);$('r'+s).textContent=m?`${VLBL[m.verdict]||''}: ${m.reason}`:''};
+  });
+  $('note').textContent=`Katalog diperbarui ${first.catalogUpdated||'—'} · ${(strictest.models||[]).length} model bisa dipakai, ${(first.unavailable||0)} disembunyikan. Reset hanya mengembalikan model bawaan — pekerjaan agen aman. Daftar dikelompokkan per provider; semua model flash ada di grup alibaba-token-plan.`;
+ }catch(e){show('Gagal memuat: '+esc(e.message),false)}
+}
+async function apply(body){
+ try{
+  const r=await fetch('/model/api/set',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json();
+  if(!r.ok||!d.ok)throw new Error(d.error||'HTTP '+r.status);
+  let t=body.reset?'✓ Model dikembalikan ke bawaan.':'✓ Model diganti. Agen melanjutkan pekerjaannya dengan model baru.';
+  if((d.warnings||[]).length)t+='<br>⚠ '+d.warnings.map(esc).join('<br>⚠ ');
+  show(t,true); setTimeout(load,3000);
+ }catch(e){show('✕ '+esc(e.message),false)}
+}
+async function agentCtl(action){
+ if(!confirm(action==='stop'?'Hentikan SEMUA agent sekarang? Klaim/repo/sesi tetap disimpan.':'Lanjutkan semua agent sekarang?'))return;
+ try{ const r=await fetch('/model/api/agents/'+action,{method:'POST'}).then(r=>r.json()); show(action==='stop'?`Agent dihentikan (${r.killed||0} proses).`:'Agent dilanjutkan.',true); load(); }
+ catch(e){ show('✕ '+esc(e.message),false); }
+}
+$('stopAll').onclick=()=>agentCtl('stop');
+$('startAll').onclick=()=>agentCtl('start');
+$('applyAll').onclick=()=>{const v=$('allModel').value;if(v)apply({all:v})};
+$('resetAll').onclick=()=>{if(confirm('Kembalikan SEMUA slot ke model bawaan? Pekerjaan agen aman.'))apply({reset:true})};
+load();
+$('reloadCat').onclick=()=>{load();show('Katalog dimuat ulang.',true)};
+</script></body></html>

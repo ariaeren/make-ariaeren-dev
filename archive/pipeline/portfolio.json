@@ -1,0 +1,56 @@
+{
+  "enabled": true,
+  "objective": "daily_paid_usd",
+  "created": "2026-12-02T10:30:00.000Z",
+  "daily_floor_usd": 50,
+  "guard": {
+    "never_downgrade_latest": true,
+    "hold_paid_position_until_deadline": true,
+    "release_after_deadline": true,
+    "no_external_act": true,
+    "no_recording": true,
+    "no_fee_above_usd": 0
+  },
+  "lanes": {
+    "defend": {
+      "priority": 100,
+      "rule": "An entry already inside paid places is money. Hold it until the deadline; improve only with a validated, strictly-better entry."
+    },
+    "daily_game": {
+      "priority": 80,
+      "rule": "Recurring Games bounties: 50 paid places, $100 pot, first mover at open, polished playable entry, defend top-50."
+    },
+    "upside": {
+      "priority": 60,
+      "rule": "One high-payoff fresh objective bounty; one slot only, never all four."
+    },
+    "opportunistic": {
+      "priority": 40,
+      "rule": "Next fee-0 bounty with field < 500, paid >= 10, pot >= daily floor; otherwise stay idle rather than burn tokens."
+    }
+  },
+  "assignments": {
+    "1": {
+      "slug": "nonogram-solver-01-run-20261202",
+      "lane": "upside",
+      "until": "2026-12-04T12:00:00.000Z"
+    },
+    "2": {
+      "slug": "u-carbon-forge-worst-excuse-for-missing-the-9am-917b1ed2",
+      "lane": "micro",
+      "until": "2026-12-03T16:00:00.000Z"
+    },
+    "3": {
+      "slug": "best-arcade-game-20261201-2000",
+      "lane": "daily_game",
+      "until": "2026-12-02T20:00:00.000Z"
+    },
+    "4": {
+      "slug": "best-gardening-game-20261201-2200",
+      "lane": "defend",
+      "until": "2026-12-02T22:00:00.000Z"
+    }
+  },
+  "notes": "Money first. The only near-paid position is gardening #29/6297 (paid 50), then the daily racing game opens 20:00Z. Nonogram is the single upside slot, not the whole fleet. Slots without a positive-EV target stay idle; idle is cheaper than a losing entry.",
+  "updated": "2026-12-02T13:05:34.070Z"
+}

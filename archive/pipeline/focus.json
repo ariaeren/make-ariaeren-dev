@@ -1,0 +1,25 @@
+{
+  "enabled": false,
+  "goal": "rank1-hold",
+  "created": "2026-12-02T10:25:00.000Z",
+  "until": "2026-12-04T12:10:00.000Z",
+  "primary": "nonogram-solver-01-run-20261202",
+  "slugs": {
+    "nonogram-solver-01-run-20261202": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "doctrine": "Fresh 0-field boards only. First valid graded entry takes #1; keep improving score, then size; the LAST submission before the deadline must be the best (final entry = most recent). Never release a focus claim before its deadline. No micro-optimization, no unrelated bounties. Nonogram: solve 10/10 practice in one 60s deterministic run before any submit.",
+  "slotDoctrine": {
+    "1": "Primary entry: bitset line solver to fixed point + probing + MRV backtracking with a deterministic step budget. Optimize all 10/10 first, then size.",
+    "2": "Independent hedge: exact-cover/DLX or constraint-propagation variant + MRV search. Write your own code, do not copy slot 1; different algorithm is the point.",
+    "3": "Independent hedge: SAT/2-SAT or component-decomposition search, deterministic step budget, hard 60s total. Focus on the 60-70 puzzles that line solving cannot finish.",
+    "4": "Independent hedge: bit-parallel / constraint-satisfaction or ILP-style solver with deterministic budget; target the 60-70 puzzles and never copy another slot."
+  },
+  "deadlines": {
+    "nonogram-solver-01-run-20261202": "2026-12-04T12:00:00.000Z"
+  }
+}

@@ -1,0 +1,897 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#3a6ea5">
+<title>Agent Arena — @ariaeren</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+:root{
+  --desk1:#4a7ebb;--desk2:#2f5f96;--desk3:#1e4a7d;
+  --face:#ece9d8;--face2:#f7f5ea;--card:#ffffff;--ink:#111111;--muted:#555555;
+  --line:#aca899;--sunken:#7f9db9;--soft:#f4f2e8;--soft2:#e8e4d4;
+  --accent:#0a5cc4;--accent2:#3f8ee8;--accent-soft:#eaf2ff;
+  --ok:#2d7a2a;--ok-soft:#e8f5e8;--warn:#9a6700;--warn-soft:#fff7d6;
+  --bad:#b00000;--bad-soft:#ffecec;--radius:3px;
+  --shadow:0 1px 2px rgba(0,0,0,.10);
+}
+html[data-theme="dark"]{
+  --desk1:#0b1a33;--desk2:#071224;--desk3:#040b16;
+  --face:#2b2b2b;--face2:#333333;--card:#1f1f1f;--ink:#e9e9e9;--muted:#a8a8a8;
+  --line:#555555;--sunken:#6f6f6f;--soft:#333333;--soft2:#3d3d3d;
+  --accent:#4a9eff;--accent2:#2f7bd8;--accent-soft:#17283d;
+  --ok:#7cc77c;--ok-soft:#123012;--warn:#e2b93b;--warn-soft:#33280a;
+  --bad:#ff8a8a;--bad-soft:#3a1515;
+}
+body{
+  font:12px/1.5 Tahoma,Verdana,"Segoe UI",sans-serif;color:var(--ink);
+  background:linear-gradient(180deg,var(--desk1) 0%,var(--desk2) 45%,var(--desk3) 100%) fixed;
+  min-height:100vh;padding:10px 10px 52px;
+}
+a{color:var(--accent)}
+button{font:inherit;color:inherit}
+.mono{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace}
+.muted{color:var(--muted)}
+.plan{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.small{font-size:12px}.tiny{font-size:11px}.hide{display:none!important}
+.grow{flex:1}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.row.tight{gap:6px}
+.spread{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;min-width:0}
+.spread>*{min-width:0}
+/* ---------- XP window ---------- */
+.win{max-width:1180px;margin:0 auto;background:var(--face);border:1px solid #0a246a;border-radius:8px 8px 0 0;box-shadow:0 14px 40px rgba(0,0,0,.45);overflow:clip}
+.tb{height:30px;display:flex;align-items:center;gap:6px;padding:0 6px 0 8px;color:#fff;font-weight:700;font-size:12px;background:linear-gradient(180deg,#0058ee 0%,#3a93ff 8%,#288eff 40%,#0058ee 88%,#0046c8 100%);text-shadow:1px 1px 1px rgba(0,0,0,.5)}
+.tb .ico{width:18px;height:18px;flex:0 0 auto;border-radius:3px;display:grid;place-items:center;font-size:11px;color:#5a3200;background:linear-gradient(135deg,#ffe27a,#e09a00);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
+.tb .ttl{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb .wbtn{width:21px;height:20px;flex:0 0 auto;border:1px solid #fff;border-radius:3px;display:grid;place-items:center;font:bold 11px Tahoma;color:#fff;background:linear-gradient(180deg,#5aa0ee,#1b6ad0);box-shadow:inset 1px 1px 0 rgba(255,255,255,.55);cursor:default;user-select:none}
+.tb .wbtn.x{background:linear-gradient(180deg,#f7a58f,#d34a2a)}
+.chrome{position:sticky;top:0;z-index:30;background:var(--face);border-bottom:1px solid var(--line);box-shadow:0 2px 5px rgba(0,0,0,.12)}
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 8px;background:linear-gradient(180deg,var(--face2),var(--face))}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;color:var(--ink);white-space:nowrap;min-width:0}
+.brand .logo{width:26px;height:26px;flex:0 0 auto;border-radius:5px;display:grid;place-items:center;color:#fff;font-size:14px;background:linear-gradient(135deg,#0a5cc4,#4d9be8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}
+.brand .h{font-weight:400;color:var(--muted);font-size:11px;overflow:hidden;text-overflow:ellipsis}
+.clock{font:11px Tahoma;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:3px;padding:4px 8px;white-space:nowrap}
+.iconbtn{width:30px;height:27px;border:1px solid var(--line);border-radius:3px;display:grid;place-items:center;cursor:pointer;color:var(--ink);background:linear-gradient(180deg,#fff,var(--face) 45%,#d6d2c2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.65);text-decoration:none}
+.iconbtn:hover{border-color:var(--accent)}
+.iconbtn:active{background:linear-gradient(180deg,#cfcbbe,#e8e4d4);box-shadow:inset 1px 1px 2px rgba(0,0,0,.25)}
+html[data-theme="dark"] .iconbtn{background:linear-gradient(180deg,#3a3a3a,#2b2b2b)}
+/* ---------- pills / status ---------- */
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:10px;font:bold 11px Tahoma;white-space:nowrap;background:var(--soft);border:1px solid var(--line);color:var(--muted)}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.pill.ok{background:var(--ok-soft);border-color:#7bbf7b;color:var(--ok)}
+.pill.ok .dot{background:var(--ok);animation:beat 1.6s ease-in-out infinite}
+.pill.warn{background:var(--warn-soft);border-color:#d8b34a;color:var(--warn)}
+.pill.bad{background:var(--bad-soft);border-color:#d98a8a;color:var(--bad)}
+@keyframes beat{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.75)}}
+/* ---------- tabs ---------- */
+.tabs{display:flex;gap:2px;padding:5px 8px 0;background:var(--face);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs-in{display:flex;gap:2px}
+.tab{border:1px solid var(--line);border-bottom:0;border-radius:5px 5px 0 0;background:linear-gradient(180deg,var(--face2),#e3dfcf);padding:6px 12px;font:bold 11px Tahoma;color:#333;cursor:pointer;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+html[data-theme="dark"] .tab{color:#ddd;background:linear-gradient(180deg,#3a3a3a,#2b2b2b)}
+.tab.on{background:var(--card);color:var(--accent);padding-bottom:7px;margin-bottom:-1px;position:relative;z-index:1}
+.tab .n{display:inline-block;min-width:17px;padding:0 4px;margin-left:5px;border-radius:8px;background:var(--soft2);color:var(--muted);font-size:10px;text-align:center}
+/* ---------- layout ---------- */
+main{max-width:1180px;margin:0 auto;padding:10px;background:var(--face)}
+.pane{display:none}.pane.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(420px,100%),1fr));gap:10px;min-width:0}
+.stack{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--card);border:1px solid var(--sunken);border-radius:2px;padding:10px;box-shadow:inset 1px 1px 0 rgba(255,255,255,.7),var(--shadow);min-width:0}
+.panel{background:var(--card);border:1px solid var(--sunken);border-radius:2px;box-shadow:inset 1px 1px 0 rgba(255,255,255,.7),var(--shadow);margin:0 0 10px;overflow:hidden}
+.panel h2{margin:0;padding:6px 10px;font:bold 11px Tahoma;color:#fff;background:linear-gradient(90deg,#0a5cc4,#4d9be8);text-shadow:1px 1px 1px #17458f;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.panel h2 .muted{color:#dbe7ff}
+.card h2{margin:0;padding:7px 10px;font:bold 11px Tahoma;color:#fff;background:linear-gradient(90deg,#0a5cc4,#4d9be8);text-shadow:1px 1px 1px #17458f;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.card h2 .muted{color:#dbe7ff}
+.panel .body{padding:10px}
+/* agent card */
+.agent{display:flex;flex-direction:column;gap:8px}
+.ahead{display:flex;align-items:flex-start;gap:8px;min-width:0}
+.slotbadge{width:38px;height:38px;flex:0 0 auto;border-radius:4px;display:grid;place-items:center;font:bold 15px Tahoma;color:#fff;background:linear-gradient(135deg,#0a5cc4,#4d9be8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}
+.ahead .who{min-width:0}
+.ahead .who b{font-size:13px}
+.ahead .who .m{color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
+.phase{font-weight:bold;line-height:1.45;word-break:break-word}
+.activity{color:var(--muted);font-size:12px;line-height:1.45;word-break:break-word}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.kv .b{background:var(--soft);border:1px solid var(--soft2);border-radius:2px;padding:6px 8px;min-width:0}
+.kv .b .k{font:10px Tahoma;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.kv .b .v{font:bold 14px Tahoma;margin-top:1px;overflow-wrap:anywhere}
+.bar{height:7px;border:1px solid var(--sunken);border-radius:2px;background:var(--soft);overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,#0a5cc4,#6aa6ef);transition:width .5s ease}
+html[data-theme="dark"] .bar>i{background:linear-gradient(90deg,#2f7bd8,#6aa6ef)}
+.tokline{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);flex-wrap:wrap}
+.tokline b{color:var(--ink)}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:5px 11px;border:1px solid var(--line);border-radius:3px;background:linear-gradient(180deg,#fff,var(--face) 45%,#d6d2c2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.65);font:bold 11px Tahoma;color:var(--ink);cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn:active{background:linear-gradient(180deg,#cfcbbe,#e8e4d4);box-shadow:inset 1px 1px 2px rgba(0,0,0,.25)}
+html[data-theme="dark"] .btn{background:linear-gradient(180deg,#3a3a3a,#2b2b2b)}
+.btn.primary{background:linear-gradient(180deg,#5aa0ee,#1b6ad0);border-color:#0a246a;color:#fff;text-shadow:1px 1px 1px #17458f}
+.btn.sm{padding:4px 8px;font-size:11px}
+.steps{display:flex;align-items:center;gap:3px;flex-wrap:wrap;font-size:10px}
+.step{padding:2px 6px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--muted)}
+.step.done{background:var(--ok-soft);border-color:#7bbf7b;color:var(--ok);font-weight:bold}
+.arr{color:#999}
+/* lists */
+.item{padding:9px 10px;border-top:1px solid var(--soft2);font-size:12px}
+.item:first-child{border-top:0}
+.item .t{font-weight:bold;word-break:break-word;min-width:0}
+.item .m{color:var(--muted);font-size:11px;margin-top:2px;word-break:break-word}
+.item .x{color:var(--muted);font-size:11px;margin-top:3px;white-space:pre-wrap;word-break:break-word}
+.item .spread>.row{margin-left:auto}
+.alert{display:flex;gap:8px;padding:8px 10px;border:1px solid #d8b34a;border-radius:2px;font-size:12px;margin-bottom:10px;background:var(--warn-soft);color:var(--warn)}
+.alert.bad{background:var(--bad-soft);border-color:#d98a8a;color:var(--bad)}
+.badge{display:inline-block;padding:1px 7px;border:1px solid var(--line);border-radius:8px;font:bold 10px Tahoma;background:var(--soft);color:var(--muted);max-width:100%;white-space:nowrap}
+.badge.wrap{white-space:normal;overflow-wrap:anywhere}
+.badge.ok{background:var(--ok-soft);border-color:#7bbf7b;color:var(--ok)}
+.badge.bad{background:var(--bad-soft);border-color:#d98a8a;color:var(--bad)}
+.badge.warn{background:var(--warn-soft);border-color:#d8b34a;color:var(--warn)}
+.badge.acc{background:var(--accent-soft);border-color:#8fb8e8;color:var(--accent)}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:10px;margin-bottom:10px;min-width:0}
+.stat{background:var(--card);border:1px solid var(--sunken);border-radius:2px;padding:10px;box-shadow:inset 1px 1px 0 rgba(255,255,255,.7);min-width:0}
+.stat .k{font:10px Tahoma;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.stat .v{font:bold 22px Tahoma;letter-spacing:-.02em;margin-top:2px;color:var(--accent);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.stat .s{font-size:11px;color:var(--muted);margin-top:2px}
+/* table */
+.table{width:100%;border-collapse:collapse;font-size:12px}
+.table th,.table td{padding:7px 8px;border-bottom:1px solid var(--soft2);text-align:right;white-space:nowrap}
+.table th:first-child,.table td:first-child{text-align:left}
+.table th{font:bold 10px Tahoma;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:var(--soft)}
+.table tr:last-child td{border-bottom:0}
+.scrollx{overflow-x:auto}
+/* ---------- drawer (XP window) ---------- */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;inset:0;z-index:50;background:var(--face);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .22s ease;visibility:hidden;border-left:2px solid #0a246a}
+.drawer.on{transform:none;visibility:visible}
+@media(min-width:900px){.drawer{left:auto;width:min(1020px,94vw);box-shadow:-18px 0 50px rgba(0,0,0,.45)}}
+.dhead{padding:0;border-bottom:1px solid #0046c8;background:linear-gradient(180deg,#0058ee 0%,#3a93ff 8%,#288eff 40%,#0058ee 88%,#0046c8 100%);color:#fff;flex:0 0 auto}
+.dhead .row{padding:5px 6px 5px 10px;align-items:center}
+.dhead .title{font:bold 13px Tahoma;color:#fff;text-shadow:1px 1px 1px rgba(0,0,0,.5);line-height:1.3;word-break:break-word}
+.dhead .sub{color:#dbe7ff;font-size:11px;margin-top:2px;word-break:break-word}
+.dhead .sub b{color:#fff}
+#dClose{width:21px;height:20px;border:1px solid #fff;border-radius:3px;display:grid;place-items:center;font:bold 12px Tahoma;color:#fff;background:linear-gradient(180deg,#f7a58f,#d34a2a);box-shadow:inset 1px 1px 0 rgba(255,255,255,.5);cursor:pointer}
+.dtools{display:flex;gap:5px;flex-wrap:wrap;align-items:center;padding:6px 10px;border-bottom:1px solid var(--line);background:var(--face);position:sticky;top:0;z-index:2}
+.search{flex:1;min-width:150px;display:flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--sunken);border-radius:2px;padding:4px 7px}
+.search input{border:0;background:transparent;outline:0;width:100%;color:var(--ink);font:12px Tahoma}
+.chip{border:1px solid var(--line);background:linear-gradient(180deg,#fff,var(--face));border-radius:9px;padding:3px 9px;font:bold 10px Tahoma;cursor:pointer;color:var(--muted)}
+.chip.on{background:var(--accent);border-color:#0a246a;color:#fff}
+select.sel{border:1px solid var(--sunken);background:var(--card);color:var(--ink);border-radius:2px;padding:4px 6px;font:11px Tahoma;max-width:100%}
+.dbody{flex:1;overflow:auto;padding:10px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--face)}
+.msg{border:1px solid var(--sunken);background:var(--card);border-radius:2px;padding:9px 10px;margin-bottom:8px;box-shadow:inset 1px 1px 0 rgba(255,255,255,.6)}
+.msg.user{background:var(--accent-soft);border-color:#8fb8e8}
+.msg .mhead{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:10px;color:var(--muted);margin-bottom:5px}
+.msg .role{font:bold 10px Tahoma;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
+.msg.assistant .role{color:var(--ok)}
+.msg .tk{margin-left:auto;font-variant-numeric:tabular-nums}
+.txt{white-space:pre-wrap;word-break:break-word;font-size:12px;line-height:1.55}
+details{border:1px solid var(--line);border-radius:2px;background:var(--soft);margin:5px 0;overflow:hidden}
+details>summary{cursor:pointer;padding:5px 8px;font-size:11px;font-weight:bold;display:flex;align-items:center;gap:6px;flex-wrap:wrap;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary:before{content:"▸";color:var(--muted);font-size:10px;transition:transform .15s}
+details[open]>summary:before{transform:rotate(90deg)}
+details .inner{padding:0 8px 8px}
+details.reason{background:var(--warn-soft);border-color:#d8b34a}
+details.tool .tname{font:bold 11px Consolas,Menlo,monospace;color:var(--accent)}
+details.tool .st{font:10px Tahoma;padding:1px 6px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--muted)}
+details.tool .st.completed{color:var(--ok);border-color:#7bbf7b}
+details.tool .st.error,details.tool .st.failed{color:var(--bad);border-color:#d98a8a}
+.pv{font-weight:400;color:var(--muted);font-size:10px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(520px,50vw)}
+.io .lbl{font:10px Tahoma;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:6px 0 2px}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:11px/1.5 Consolas,Menlo,monospace;background:var(--card);border:1px solid var(--line);border-radius:2px;padding:7px;max-height:340px;overflow:auto}
+.empty{padding:22px 12px;text-align:center;color:var(--muted)}
+.foot{color:var(--muted);font-size:10px;text-align:center;padding:14px 6px 4px;line-height:1.6}
+/* ---------- terminal ---------- */
+.termbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 8px;border:1px solid var(--sunken);border-bottom:0;background:linear-gradient(180deg,var(--face2),var(--face))}
+.termbar .tlabel{font:bold 11px Tahoma;color:var(--ink);white-space:nowrap}
+.termwin{border:1px solid #0a246a;border-radius:0 0 2px 2px;overflow:hidden;background:#0c0c0c;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.termgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.termgrid .termwin{min-width:0}
+.termgrid .termbody{height:300px}
+.termgrid .termtb .ttl{font-size:11px}
+.termfocus{margin-left:auto;border:1px solid #fff;border-radius:3px;background:linear-gradient(180deg,#5aa0ee,#1b6ad0);color:#fff;font:bold 11px Tahoma;padding:1px 7px;cursor:pointer;box-shadow:inset 1px 1px 0 rgba(255,255,255,.5)}
+.termfocus:hover{filter:brightness(1.1)}
+.termtb{height:26px;font-size:11px}
+.termtb .ico{width:16px;height:16px;font-size:10px}
+.termbody{background:#0c0c0c;color:#d4d4d4;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;padding:8px 10px;overflow:auto;height:min(70vh,620px);white-space:pre-wrap;word-break:break-word;overscroll-behavior:contain}
+.termbody.mini{height:210px;padding:6px 10px;border-top:1px solid #000}
+.termbody::-webkit-scrollbar{width:10px;height:10px}
+.termbody::-webkit-scrollbar-thumb{background:#3a3a3a;border:1px solid #555}
+.tl{white-space:pre-wrap;word-break:break-word;margin:0;padding:1px 0}
+.tl .tp{color:#16c60c;font-weight:bold}
+.tl .cmd{color:#f0f0f0}
+.tl.out{color:#b9b9b9}
+.tl.dim{color:#7f8c8d;font-style:italic}
+.tl.agent{color:#e8e8e8}
+.tl.user{color:#8ab4f8}
+.tl.err{color:#ff6b6b}
+.tl.warn{color:#e2b93b}
+.tl.ok{color:#3ddc84}
+.cursor{display:inline-block;width:7px;height:13px;background:#16c60c;vertical-align:-2px;animation:termblink 1.05s step-end infinite}
+@keyframes termblink{50%{opacity:0}}
+@media(max-width:720px){
+  .termbody{height:calc(100dvh - 250px);min-height:320px;font-size:11px}
+  .termbody.mini{height:190px;min-height:0}
+  .termbar{padding:5px 6px;gap:4px}
+  .termbar .tlabel{display:none}
+  #termMeta{display:none}
+  #termSlot{max-width:126px}
+  .termbar .btn.sm,.termbar .chip{padding:3px 6px;font-size:10px}
+  .termgrid{grid-template-columns:1fr}
+  .termgrid .termbody{height:220px}
+}
+/* ---------- status bar / taskbar ---------- */
+.statusbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:3px 8px;border-top:1px solid var(--line);background:var(--face);font:11px Tahoma;color:var(--ink)}
+.statusbar .sitem{padding:1px 6px;border:1px solid var(--line);border-radius:2px;background:var(--soft);white-space:nowrap}
+.statusbar .sep{flex:1}
+.taskbar{position:fixed;left:0;right:0;bottom:0;height:36px;z-index:35;display:flex;align-items:center;gap:6px;color:#fff;background:linear-gradient(180deg,#3f8ee8,#1b5fc0 9%,#245ed1 88%,#123f96);border-top:2px solid #5aa0ee;padding:0 6px;font:11px Tahoma}
+.start{height:100%;display:flex;align-items:center;padding:0 14px 0 8px;border-radius:0 12px 12px 0;background:linear-gradient(180deg,#4ea84a,#2d7a2a);font:italic bold 13px Tahoma;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.start:active{background:linear-gradient(180deg,#2d7a2a,#4ea84a)}
+.task{background:#3a72c8;border:1px solid #1a4d9c;border-radius:3px;padding:4px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:56vw;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.tray{margin-left:auto;white-space:nowrap;padding:2px 10px;border:1px solid #1a4d9c;border-radius:3px;background:linear-gradient(180deg,#4a86dc,#2b62b8);font-variant-numeric:tabular-nums}
+/* ---------- responsive ---------- */
+@media(max-width:720px){
+  body{padding:0;background:var(--face)}
+  .win{max-width:none;border-left:0;border-right:0;border-radius:0;min-height:100dvh}
+  .toolbar{padding:5px 8px;gap:6px}
+  .brand{font-size:12px}
+  .brand .h{display:none}
+  .clock{display:none}
+  .iconbtn{width:28px;height:26px}
+  main{padding:8px}
+  .grid{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr;gap:7px}
+  .stat{padding:8px}
+  .stat .v{font-size:18px}
+  .kv{grid-template-columns:1fr 1fr}
+  .table th,.table td{padding:6px 6px;font-size:11px}
+  .col-cache,.col-cost{display:none}
+  .statusbar{display:none}
+  .taskbar{display:none}
+  .dhead .row{padding:5px 6px 5px 9px}
+  .dtools{padding:5px 8px}
+  .dbody{padding:8px}
+  .pv{max-width:44vw}
+}
+@media(max-width:420px){.stats{grid-template-columns:1fr 1fr}.brand .h{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+</style></head>
+<body>
+<div class="win">
+  <div class="tb">
+    <span class="ico">🖥</span>
+    <span class="ttl">Agent Arena — pusat kendali agen</span>
+    <span class="wbtn" title="Minimize">_</span>
+    <span class="wbtn" title="Maximize">□</span>
+    <span class="wbtn x" title="Close">×</span>
+  </div>
+  <div class="chrome">
+    <div class="toolbar">
+      <div class="brand"><span class="logo">◆</span>Agent Arena <span class="h">@<span id="handle">ariaeren</span></span></div>
+      <span class="pill" id="pill"><span class="dot"></span> Memuat</span>
+      <span class="grow"></span>
+      <span class="clock" id="clock">--:--</span>
+      <button class="iconbtn" id="refresh" title="Muat ulang">⟳</button>
+      <button class="iconbtn" id="theme" title="Tema terang/gelap">◐</button>
+      <a class="iconbtn" href="/model" title="Pilih model" style="text-decoration:none">⚙</a>
+    </div>
+    <nav class="tabs"><div class="tabs-in" id="tabs">
+      <button class="tab on" data-tab="agents">Agen <span class="n" id="nAgents">0</span></button>
+      <button class="tab" data-tab="terminal">Terminal</button>
+      <button class="tab" data-tab="bounties">Bounty <span class="n" id="nBounties">0</span></button>
+      <button class="tab" data-tab="tokens">Token</button>
+      <button class="tab" data-tab="coord">Koordinasi</button>
+      <button class="tab" data-tab="more">Lainnya</button>
+    </div></nav>
+  </div>
+  <main>
+  <div id="alerts"></div>
+
+  <section class="pane on" id="pane-agents">
+    <div class="grid" id="agents"></div>
+    <div class="panel" style="margin-top:12px">
+      <h2><span>Live console</span><span class="muted tiny" id="liveUpd"></span></h2>
+      <div id="live" class="termbody mini"></div>
+    </div>
+    <div class="panel">
+      <h2><span>Kesehatan</span><span class="muted tiny" id="healthUpd"></span></h2>
+      <div class="body" id="health"></div>
+    </div>
+  </section>
+
+  <section class="pane" id="pane-terminal">
+    <div class="termbar">
+      <span class="tlabel">🖥 Terminal sesi</span>
+      <select class="sel" id="termSlot" title="Pilih agent"></select>
+      <button class="chip on" id="termLive">● Live</button>
+      <button class="btn sm" id="termAll">Muat semua</button>
+      <button class="btn sm" id="termClear">Bersihkan</button>
+      <span class="grow"></span>
+      <span class="muted tiny" id="termMeta"></span>
+    </div>
+    <div id="termMulti" class="termgrid" style="display:none"></div>
+    <div class="termwin" id="termSingle">
+      <div class="tb termtb">
+        <span class="ico">▣</span>
+        <span class="ttl" id="termTitle">Command Prompt — ariaeren@agent</span>
+        <span class="wbtn">_</span><span class="wbtn">□</span><span class="wbtn x">×</span>
+      </div>
+      <div class="termbody" id="termBody"><div class="tl dim">Memuat sesi…</div></div>
+    </div>
+  </section>
+
+  <section class="pane" id="pane-bounties">
+    <div id="bountyGrid" class="grid"></div>
+    <div class="panel">
+      <h2><span>Score gap</span><span class="muted tiny" id="gapUpd"></span></h2>
+      <div id="gap" class="stack" style="padding:10px 14px"></div>
+    </div>
+    <div class="panel">
+      <h2><span>Peluang berikutnya</span><span class="muted tiny" id="oppUpd"></span></h2>
+      <div id="opps"></div>
+    </div>
+  </section>
+
+  <section class="pane" id="pane-tokens">
+    <div class="stats" id="tokStats"></div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <h2><span>Harga model (terverifikasi)</span><span class="muted tiny" id="tokPriceUpd"></span></h2>
+      <div class="scrollx"><table class="table" id="tokPrices"></table></div>
+      <div class="muted tiny" id="tokPriceNote" style="padding:8px 12px"></div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden;margin-top:12px">
+      <h2><span>Token per agen</span><span class="muted tiny" id="tokUpd"></span></h2>
+      <div class="scrollx"><table class="table" id="tokTable"></table></div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden;margin-top:12px">
+      <h2><span>Detail sesi terbaru</span><span class="muted tiny">token per sesi · arsip = tidak dilanjutkan</span></h2>
+      <div id="tokSessions"></div>
+    </div>
+    <div class="card small muted" style="margin-top:12px;line-height:1.6">
+      <b style="color:var(--ink)">Cara baca.</b> <b>Token</b> = input + output + reasoning (kerja nyata model).
+      <b>Cache read</b> dipisah karena hanya konteks yang dibaca ulang (jauh lebih murah).
+      <b>Terbuang</b> = token di sesi yang sudah diarsipkan/diganti (tidak lagi dilanjutkan).
+      <b>Churn</b> = sesi yang hidup &lt; 2 menit (indikasi relaunch/retry). <b>Estimasi</b> memakai harga katalog OpenCode yang terverifikasi; $0 berarti free/token plan, bukan harga yang hilang.
+    </div>
+  </section>
+
+  <section class="pane" id="pane-coord">
+    <div class="panel">
+      <h2><span>Koordinator — direktif per slot</span><span class="muted tiny" id="coordUpd"></span></h2>
+      <div id="coord" class="stack" style="padding:10px 14px"></div>
+    </div>
+    <div class="panel">
+      <h2><span>Notifikasi hasil</span><span class="muted tiny" id="notifCount"></span></h2>
+      <div id="notifs"></div>
+    </div>
+    <div class="panel">
+      <h2><span>Aktivitas launcher</span><span class="muted tiny" id="actCount"></span></h2>
+      <div id="acts"></div>
+    </div>
+  </section>
+
+  <section class="pane" id="pane-more">
+    <div class="panel">
+      <h2><span>Submission &amp; rekor</span><span class="muted tiny" id="subCount"></span></h2>
+      <div class="body" id="record"></div>
+      <div id="subs"></div>
+    </div>
+    <div class="panel">
+      <h2><span>Rank monitor</span><span class="muted tiny" id="rankUpd"></span></h2>
+      <div id="ranks"></div>
+    </div>
+
+    <div class="foot" id="src"></div>
+  </section>
+  </main>
+  <div class="statusbar">
+    <span class="sitem">✅ Ready</span>
+    <span class="sitem" id="statusExtra"></span>
+    <span class="sep"></span>
+    <span class="sitem">REALTIME make.fun API</span>
+    <span class="sitem">auto-refresh 5 dtk</span>
+  </div>
+</div>
+<div class="taskbar">
+  <div class="start" id="startBtn">⊞ start</div>
+  <div class="task" id="taskBtn">Agent Arena — dashboard</div>
+  <div class="tray"><span id="clock2">--:--</span></div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="dhead">
+    <div class="row">
+      <div style="min-width:0;flex:1">
+        <div class="title" id="dTitle">Sesi agen</div>
+        <div class="sub" id="dSub"></div>
+      </div>
+      <button class="iconbtn" id="dClose" title="Tutup">✕</button>
+    </div>
+  </div>
+  <div class="dtools">
+    <div class="search">🔎<input id="dSearch" placeholder="Cari isi sesi…" autocomplete="off"></div>
+    <button class="chip on" data-f="all">Semua</button>
+    <button class="chip" data-f="text">Teks</button>
+    <button class="chip" data-f="tool">Tool</button>
+    <button class="chip" data-f="reason">Reasoning</button>
+    <select class="sel" id="dSession" title="Pilih sesi"></select>
+    <button class="btn sm" id="dAllBtn" style="display:none">Muat semua</button>
+    <button class="btn sm" id="dReload">Muat ulang</button>
+  </div>
+  <div class="dbody" id="dBody"></div>
+</aside>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usd=v=>'$'+Number(v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=v=>v==null?'—':Number(v).toLocaleString('en-US');
+const K=n=>{n=Number(n||0);const a=Math.abs(n);if(a>=1e9)return(n/1e9).toFixed(2)+'B';if(a>=1e6)return(n/1e6).toFixed(2)+'M';if(a>=1e3)return(n/1e3).toFixed(1)+'k';return String(Math.round(n))};
+const wib=iso=>{if(!iso)return'—';const d=new Date(iso);return isNaN(d)?'—':d.toLocaleString('id-ID',{timeZone:'Asia/Jakarta',hour12:false,day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+' WIB'};
+const ago=iso=>{if(!iso)return'';const s=Math.max(0,Math.round((Date.now()-Date.parse(iso))/1000));return s<60?s+' dtk lalu':s<3600?Math.round(s/60)+' mnt lalu':Math.round(s/3600)+' jam lalu'};
+const tokOf=o=>Number(o?.tok ?? ((o?.input||0)+(o?.output||0)+(o?.reasoning||0)));
+
+function tick(){const d=new Date(),t=d.toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta',hour12:false})+' WIB';const a=$('clock'),b=$('clock2');if(a)a.textContent=t;if(b)b.textContent=t}
+tick();setInterval(tick,15000);
+
+// theme
+(function(){const saved=localStorage.getItem('mf-theme');const dark=saved?saved==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=dark?'dark':'light';$('theme').onclick=()=>{const nx=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=nx;localStorage.setItem('mf-theme',nx)}})();
+
+// tabs
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='pane-'+t.dataset.tab));
+  try{history.replaceState(null,'','#'+(t.dataset.tab==='agents'?'':t.dataset.tab))}catch{}
+  if(t.dataset.tab==='terminal') termInit();
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+
+let STATE=null;
+function statusClass(a){ if(a.blocked)return 'bad'; if(a.running)return 'ok'; if(a.status==='Cooldown'||a.backoffUntil)return 'warn'; return ''; }
+function agentCard(a){
+  const t=a.tokens||{}, all=t.all||{}, cur=t.current||{};
+  const cls=statusClass(a);
+  const steps=(a.steps||[]).map(s=>`<span class="step ${s.done?'done':''}">${s.done?'✓':'○'} ${esc(s.name)}</span>`).join('<span class="arr">→</span>');
+  const cache=!!a.practiceCacheTop;
+  const tgt=cache?null:(a.top1??a.paidScore??a.topScore);
+  const curScore=a.ourScore??a.bestLocal;
+  const gp=tgt&&curScore!=null?Math.max(0,Math.round((tgt-curScore)/tgt*100)):(a.gapPct??null);
+  const pp=tgt&&curScore!=null?Math.min(100,Math.round(curScore/tgt*100)):null;
+  const metric=cache&&a.bestLocal!=null?`<div class="kv"><div class="b"><div class="k">Skor lokal</div><div class="v">${num(a.bestLocal)}</div></div><div class="b"><div class="k">Baseline</div><div class="v">${a.baseline!=null?num(a.baseline):'—'}</div></div><div class="b"><div class="k">Target</div><div class="v">final set baru</div></div><div class="b"><div class="k">Top practice</div><div class="v">cache</div></div></div>`:
+    a.bestLocal!=null&&tgt!=null?`<div class="kv"><div class="b"><div class="k">Skor lokal</div><div class="v">${num(a.bestLocal)}</div></div><div class="b"><div class="k">Target #1</div><div class="v">${num(tgt)}</div></div><div class="b"><div class="k">Sisa gap</div><div class="v">${gp==null?'—':gp+'%'}</div></div><div class="b"><div class="k">Progres #1</div><div class="v">${pp==null?'—':pp+'%'}</div></div></div>`:
+    `<div class="kv"><div class="b"><div class="k">Rank</div><div class="v">${a.rank!=null?'#'+a.rank:'—'}</div></div><div class="b"><div class="k">Medan</div><div class="v">${a.field??'—'}</div></div><div class="b"><div class="k">Target</div><div class="v">#1</div></div><div class="b"><div class="k">Iterasi</div><div class="v">${a.iterations??'—'}</div></div></div>`;
+  const cacheNote=cache?`<div class="muted small">Top practice = cache/lookup; skor final dihitung di set baru (cache = 0 di final).</div>`:'';
+  const ent=a.bounty?`<div class="row tight"><span class="badge acc wrap">🎯 ${esc(a.bounty)}</span>${a.entryStatus&&!a.held?`<span class="badge">${esc(a.entryStatus)}</span>`:''}${a.pinned?'<span class="badge ok">📌 final</span>':''}${a.pinActive&&!a.pinned?'<span class="badge">📌 entri lain</span>':''}${a.held?'<span class="badge warn">menunggu judge</span>':''}</div>`:'<div class="muted small">belum klaim bounty</div>';
+  return `<article class="card agent">
+    <div class="ahead">
+      <div class="slotbadge">A${esc(a.slot)}</div>
+      <div class="who"><b>Agent ${esc(a.slot)}</b> <span class="muted small">${esc(a.role||'')}</span><div class="m">${esc(a.modelLabel||'—')}</div></div>
+      <span class="grow"></span>
+      <span class="pill ${cls}"><span class="dot"></span>${esc(a.running?'Aktif':a.status)}</span>
+    </div>
+    ${ent}
+    <div class="phase">${esc(a.phase||'')}</div>
+    <div class="activity">${esc(a.activity||'—')}</div>
+    ${a.plan?`<div class="plan muted small" title="${esc(a.plan.text)}"><b>Rencana tercepat</b> · ${esc(a.plan.text)} <span class="tiny">(PLAN.md ${a.plan.ageMin}m)</span></div>`:''}
+    ${metric}
+    ${cacheNote}
+    ${a.ourScore!=null?`<div class="muted small">board: skor ${num(a.ourScore)}${a.rank!=null?' · rank #'+a.rank:''}${a.bestLocal!=null&&Number(a.ourScore)!==Number(a.bestLocal)?` (lokal ${num(a.bestLocal)})`:''}</div>`:''}
+    ${a.position?`<div class="row tight" style="margin-top:2px"><span class="badge ${a.position==='WEAK'?'bad':a.position==='WINNER'?'ok':'acc'}">${esc(a.position)}</span>${a.position==='WEAK'?'<span class="muted tiny">jangan submit; perbaiki dulu</span>':''}</div>`:''}
+    ${a.efficiencyEligible!=null?`<div class="row tight" style="margin-top:2px"><span class="badge ${a.efficiencyEligible?'ok':'warn'}">Efficiency ${a.efficiencyEligible?'eligible':'belum eligible'}</span>${!a.efficiencyEligible&&a.eligibilityReasons?.length?`<span class="muted tiny">${a.eligibilityReasons.map(x=>esc(String(x).replace(/_/g,' '))).join(' · ')}</span>`:''}</div>`:''}
+    <div class="bar" title="${pp!=null?'progres ke #1':'progres pipeline'}"><i style="width:${pp??a.progressPct??0}%"></i></div>
+    <div class="steps">${steps}</div>
+    <div class="tokline">🔢 <b>${K(tokOf(all))}</b> token${all.wasted?' · terbuang <b>'+K(all.wasted)+'</b>':''}${all.cache_read?' · cache '+K(all.cache_read):''}${cur.tok?' · sesi ini '+K(cur.tok):''}</div>
+    <div class="row tight">
+      <button class="btn primary sm" data-session="${esc(a.slot)}">Lihat sesi penuh</button>
+      <button class="btn sm" data-livetab="1">Live</button>
+      ${a.nextWakeWib?`<span class="tiny muted">⏰ ${esc(a.nextWakeWib)}</span>`:''}
+      <span class="grow"></span>
+      <span class="tiny muted">${a.logAgeSec!=null?'log '+a.logAgeSec+' dtk':''}</span>
+    </div>
+  </article>`;
+}
+function renderAgents(j){
+  const agents=j.agents||[];
+  $('agents').innerHTML=agents.length?agents.map(agentCard).join(''):'<div class="card empty">Tidak ada agent.</div>';
+  const la=j.liveActivity||[];
+  const events=[];
+  agents.filter(a=>a.running).forEach(a=>(a.events||[]).slice(-5).forEach(e=>events.push({slot:a.slot,...e})));
+  events.sort((a,b)=>Date.parse(b.at)-Date.parse(a.at));
+  const lines=events.slice(0,18).reverse().map(e=>e.kind==='tool'
+    ? `<div class="tl"><span class="tp">[A${esc(e.slot)}] $</span> <span class="cmd">${esc(e.tool||'tool')} ${esc(e.target||'')}</span></div>`
+    : `<div class="tl dim">[A${esc(e.slot)}] # ${esc(e.text||'')}</div>`);
+  $('live').innerHTML=(lines.join('')||'<div class="tl dim">belum ada aktivitas live</div>')+`<div class="tl"><span class="tp">live@fleet:~$</span> <span class="cursor"></span></div>`;
+  const lb=$('live'); if(lb) lb.scrollTop=lb.scrollHeight;
+  $('liveUpd').textContent=events.length?events.length+' kejadian terbaru':'';
+  const hl=j.health||{};
+  $('health').innerHTML=`<div class="row"><span class="badge ${hl.alert?'warn':'ok'}">${hl.alert?'⚠ ada peringatan':'✅ sistem OK'}</span>
+    <span class="badge">💾 disk ${hl.diskPct||0}%</span><span class="badge">🤖 ${hl.agentsRunning||0}/4 aktif</span>
+    <span class="badge">⏱ ${ago(j.at)}</span></div>${hl.alert?`<div class="alert" style="margin:10px 0 0">${esc(hl.alert)}</div>`:''}`;
+  $('healthUpd').textContent=j.at?wib(j.at):'';
+}
+function renderAlerts(j){
+  const al=j.alerts||[];
+  $('alerts').innerHTML=al.length?al.map(a=>`<div class="alert ${a.level==='error'?'bad':''}"><b>${a.level==='error'?'⛔':'⚠️'}</b><div>${esc(a.msg)}<div class="tiny" style="opacity:.75">${ago(a.at)}</div></div></div>`).join(''):'';
+}
+function renderBounties(j){
+  const bs=j.bounties||[];
+  $('nBounties').textContent=bs.length;
+  $('bountyGrid').innerHTML=bs.map(b=>{
+    const steps=(b.steps||[]).map(s=>`<span class="step ${s.done?'done':''}">${s.done?'✓':'○'} ${esc(s.name)}</span>`).join('<span class="arr">→</span>');
+    const waitPct=b.waitingOpen?Math.max(0,Math.min(100,Math.round((Date.now()-Date.parse(b.claimAt||0))/(Math.max(1,Date.parse(b.openAt||0)-Date.parse(b.claimAt||0)))*100))):null;
+    const targetPct=b.targetPct;
+    const pct=b.waitingOpen?waitPct:(targetPct!=null?targetPct:b.progressPct);
+    const label=b.waitingOpen?'menunggu':b.blocked?'BLOK':(targetPct!=null?targetPct+'% ke #1':b.progressPct+'%');
+    return `<div class="card">
+      <div class="spread"><div><div class="t" style="font-weight:700">🎯 ${esc(b.slug)}</div><div class="muted small">slot ${esc(b.slot)} · ${b.entries||0} entri ${b.rank!=null?'· rank #'+b.rank:(b.held?'· menunggu judge':'')}</div></div><span class="badge ${b.waitingOpen?'warn':b.blocked?'bad':targetPct!=null&&targetPct>=100?'ok':'acc'}">${label}</span></div>
+      <div class="steps" style="margin:9px 0">${steps}</div>
+      <div class="bar"><i style="width:${pct||0}%"></i></div>
+      <div class="row tight" style="margin-top:8px">
+        ${b.submitted?`<span class="badge ok">terkirim ✓</span>`:'<span class="badge">belum terkirim</span>'}
+        ${b.bestLocal!=null?`<span class="badge">lokal ${num(b.bestLocal)}</span>`:''}
+        ${b.boardScore!=null&&b.bestLocal!=null&&Number(b.boardScore)!==Number(b.bestLocal)?`<span class="badge acc">board ${num(b.boardScore)}</span>`:''}
+        ${b.top1!=null?`<span class="badge acc">target #1 ${num(b.top1)}</span>`:(b.paidScore!=null?`<span class="badge acc">target top${b.paidRank||b.paidPlaces||'?'} ${num(b.paidScore)}</span>`:(b.topScore!=null?`<span class="badge">top ${num(b.topScore)}</span>`:(b.paidPlaces!=null?`<span class="badge acc">target top${b.paidPlaces}</span>`:'')))}
+        ${targetPct!=null?`<span class="badge ${targetPct>=100?'ok':'warn'}">${targetPct>=100?'target tercapai':'ke #1 '+targetPct+'%'}</span>`:''}
+        ${b.cutScore!=null&&b.paidScore!=null?`<span class="badge">cut ${num(b.cutScore)}</span>`:''}
+        ${b.pinned?'<span class="badge ok">📌 pin</span>':''}
+      </div>
+      ${b.waitingOpen?`<div class="muted small" style="margin-top:6px">⏳ buka ${wib(b.openAt)}</div>`:''}
+      ${b.blocked?`<div class="muted small" style="margin-top:6px">⏸ ${esc(b.blocked.reason||'butuh strategi')}</div>`:''}
+    </div>`;
+  }).join('')||'<div class="empty">Belum ada bounty.</div>';
+  const sg=j.scoregap;
+  if(sg&&(sg.bounties||[]).length){
+    $('gapUpd').textContent=wib(sg.updated);
+    $('gap').innerHTML=sg.bounties.slice().sort((a,b)=>(a.gap_pct??999)-(b.gap_pct??999)).map(b=>{
+      const tgtG=b.top1??b.top_score;
+      const pct=b.finalDiff?(b.baseline?Math.min(100,Math.round(b.best_local/b.baseline*100)):0):(tgtG?Math.min(100,Math.round((b.better==='lower'?tgtG/b.best_local:b.best_local/tgtG)*100)):0);
+      return `<div class="item" style="border:1px solid var(--line);border-radius:10px"><div class="spread"><div class="t">${esc(b.slug)}</div><span class="badge ${b.competitive?'ok':'warn'}">${b.finalDiff?'final set':b.competitive?'kompetitif':'gap '+(b.gap_pct??'—')+'%'}</span></div>
+        <div class="m">${b.finalDiff
+          ? (b.baseline!=null?`lokal ${num(b.best_local)} vs baseline ${num(b.baseline)}`:`lokal ${num(b.best_local)}`)
+          : `lokal ${num(b.best_local)} vs ${b.top1?'#1':(b.top_score?'top':'target paid')} ${num(tgtG??b.paidScore)}`}${b.paidScore&&(b.finalDiff||!b.top_score)?` · target top${b.paidRank||b.paidPlaces||'?'} ${num(b.paidScore)}`:''} · iter ${b.iterations}</div>
+        <div class="bar" style="margin-top:7px"><i style="width:${pct}%"></i></div></div>`;
+    }).join('');
+  }else{ $('gapUpd').textContent=''; $('gap').innerHTML='<div class="empty">Belum ada skor lokal terukur.</div>'; }
+  const ops=j.opportunities||[];
+  $('oppUpd').textContent=ops.length?ops.length+' bounty':'';
+  $('opps').innerHTML=ops.length?ops.map(o=>`<div class="item"><div class="t"><a href="https://make.fun/bounty/${encodeURIComponent(o.slug)}" target="_blank" rel="noopener">${esc(o.title||o.slug)}</a></div><div class="m">hadiah ${o.paid_places??'—'} tempat · medan ${o.field??'—'}${o.pot_usd!=null?' · $'+o.pot_usd:''}${o.deadline?' · tutup '+wib(o.deadline):''}</div></div>`).join(''):'<div class="empty">Tidak ada peluang baru.</div>';
+}
+function renderTokens(j){
+  const t=j.tokens||{}, tot=t.total||{}, by=t.bySlot||{};
+  const totalTok=tokOf(tot), wasted=tot.wasted||0, cache=tot.cache_read||0, cost=tot.cost||0;
+  const est=tot.est_cost||0, ver=tot.verified_sessions||0, unv=tot.unverified_sessions||0;
+  $('tokStats').innerHTML=[
+    `<div class="stat"><div class="k">Total token</div><div class="v">${K(totalTok)}</div><div class="s">input + output + reasoning</div></div>`,
+    `<div class="stat"><div class="k">Terbuang</div><div class="v" style="color:var(--warn)">${K(wasted)}</div><div class="s">sesi arsip/diganti · ${totalTok?Math.round(wasted/totalTok*100):0}%</div></div>`,
+    `<div class="stat"><div class="k">Cache read</div><div class="v">${K(cache)}</div><div class="s">konteks dibaca ulang (murah)</div></div>`,
+    `<div class="stat"><div class="k">Biaya tercatat</div><div class="v">${usd(cost)}</div><div class="s">${tot.sessions||0} sesi · ${tot.active||0} aktif · ${tot.archived||0} arsip</div></div>`,
+    `<div class="stat"><div class="k">Estimasi list</div><div class="v">${est==null?'—':usd(est)}</div><div class="s" style="color:${unv?'var(--warn)':'var(--ok)'}">${ver}/${ver+unv} sesi terverifikasi${unv?` · ${unv} tanpa harga`:''}</div></div>`,
+    `<div class="stat"><div class="k">Hari ini</div><div class="v">${K(tot.today||0)}</div><div class="s">token sesi yang dibuat hari ini</div></div>`,
+    `<div class="stat"><div class="k">Churn</div><div class="v" style="color:var(--warn)">${K(tot.churn_tokens||0)}</div><div class="s">${tot.churn_sessions||0} sesi hidup &lt;2 mnt</div></div>`,
+  ].join('');
+  const slots=Object.keys(by).sort((a,b)=>Number(a)-Number(b));
+  $('tokTable').innerHTML=`<thead><tr><th>Slot</th><th>Sesi</th><th>Token</th><th>Terbuang</th><th class="col-cache">Cache</th><th class="col-cost">Biaya</th><th class="col-cost">Estimasi</th><th style="text-align:left">Porsi</th></tr></thead><tbody>`+
+    slots.map(s=>{const x=by[s],tk=tokOf(x);return `<tr><td><b>A${esc(s)}</b>${x.current?' <span class="muted tiny">aktif</span>':''}</td><td>${x.sessions||0}<span class="muted tiny"> (${x.archived||0} arsip)</span></td><td title="${num(tk)}">${K(tk)}</td><td title="${num(x.wasted)}">${K(x.wasted)}</td><td class="col-cache" title="${num(x.cache_read)}">${K(x.cache_read)}</td><td class="col-cost" title="reported provider">${usd(x.cost)}</td><td class="col-cost" title="token × harga katalog terverifikasi">${x.est_cost==null?'—':usd(x.est_cost)}</td><td style="text-align:left;min-width:90px"><div class="bar"><i style="width:${totalTok?Math.round(tk/totalTok*100):0}%"></i></div></td></tr>`}).join('')+
+    `</tbody>`;
+  $('tokUpd').textContent=t.at?('update '+wib(t.at)):'';
+  const pr=t.pricing||{}; const pm=pr.models||[];
+  $('tokPriceUpd').textContent=pr.catalog_updated?('katalog '+wib(pr.catalog_updated)):'';
+  $('tokPrices').innerHTML=`<thead><tr><th>Model</th><th>Input /1M</th><th>Output /1M</th><th>Cache read /1M</th><th>Sesi</th><th>Token</th><th>Estimasi</th><th>Status</th></tr></thead><tbody>`+
+    (pm.length?pm.map(m=>`<tr><td class="mono" style="font-size:11px">${esc(m.model)}</td><td>${m.input==null?'—':usd(m.input)}</td><td>${m.output==null?'—':usd(m.output)}</td><td>${m.cache_read==null?'—':usd(m.cache_read)}</td><td>${m.sessions||0}</td><td>${K(m.tokens||0)}</td><td>${m.verified?usd(m.est_cost||0):'—'}</td><td><span class="badge ${m.verified?'ok':'warn'}">${m.verified?'verified':'tanpa harga'}</span></td></tr>`).join(''):'<tr><td colspan="8" class="muted">Belum ada model terpakai.</td></tr>')+
+    `</tbody>`;
+  $('tokPriceNote').textContent=`Sumber harga: ${pr.source||'models.dev list'}; ${pr.verified_models||0} model terverifikasi, ${pr.unverified_models||0} tanpa harga. Est. = input×input + (output+reasoning)×output + cache × cache rate. Biaya tercatat bisa $0 karena token plan; estimasi list adalah nilai publikasi models.dev, bukan tagihan aktual.`;
+  const sess=[];
+  for(const s of slots){for(const x of (by[s].list||[]))sess.push({slot:s,...x});}
+  sess.sort((a,b)=>Number(b.updated)-Number(a.updated));
+  $('tokSessions').innerHTML=sess.length?sess.slice(0,24).map(x=>`<div class="item"><div class="spread"><div class="t" style="min-width:0"><span class="badge">A${esc(x.slot)}</span> <span title="${esc(x.title||x.id)}">${esc(x.title||x.id)}</span></div><span class="badge ${x.archived?'':'ok'}">${x.archived?'arsip':'aktif'}</span></div><div class="m">${K(x.tok)} token · cache ${K(x.cache_read)} · ${x.est_cost==null?'?':usd(x.est_cost)} · ${esc(String(x.model||'').split('/').pop())} · ${wib(new Date(x.updated||0).toISOString())}</div></div>`).join(''):'<div class="empty">Belum ada sesi.</div>';
+}
+function renderCoord(j){
+  const co=j.coordinator||{};
+  const ds=co.directives||{};
+  $('coordUpd').textContent=(co.model?co.model+' · ':'')+(co.last_tick?'tick '+ago(co.last_tick):'belum tick');
+  $('coord').innerHTML=Object.keys(ds).length?Object.entries(ds).sort((a,b)=>Number(a[0])-Number(b[0])).map(([slot,d])=>{
+    const cls=['improve','work','submit'].includes(d.action)?'ok':d.action==='wait'?'warn':'bad';
+    return `<div class="item" style="border:1px solid var(--line);border-radius:10px"><div class="spread"><div class="t">Slot ${esc(slot)} <span class="badge ${cls}">${esc(d.action)}</span></div><span class="muted tiny">${d.until?'sampai '+wib(d.until):''}</span></div><div class="m">${esc(d.reason||'')}</div></div>`;
+  }).join(''):'<div class="empty">Belum ada direktif.</div>';
+  const nf=j.notifications;
+  $('notifCount').textContent=nf&&(nf.events||[]).length?nf.events.length+' terbaru':'';
+  $('notifs').innerHTML=nf&&(nf.events||[]).length?nf.events.slice(0,20).map(x=>`<div class="item"><div class="t">${esc(x.title)}</div><div class="m">${wib(x.at)} · ${ago(x.at)}</div>${x.body?`<div class="x">${esc(x.body)}</div>`:''}</div>`).join(''):'<div class="empty">Belum ada notifikasi.</div>';
+  const acts=j.activity||[];
+  $('actCount').textContent=acts.length?acts.length+' terbaru':'';
+  $('acts').innerHTML=acts.length?acts.map(x=>`<div class="item"><div class="t">${esc(x.title)}</div><div class="m">${wib(x.at)} · ${esc(x.kind)}</div>${x.body?`<div class="x">${esc(x.body)}</div>`:''}</div>`).join(''):'<div class="empty">Belum ada aktivitas.</div>';
+}
+function renderMore(j){
+  const subs=j.submissions||[], rec=j.record;
+  $('subCount').textContent=subs.length+' bounty';
+  $('record').innerHTML=rec?`<div class="row tight"><span class="badge">Kompetisi ${rec.competitions_entered??0}</span><span class="badge">Peringkat ${rec.competitions_placed??0}</span><span class="badge ok">Juara ${rec.competitions_won??0}</span><span class="badge">Best #${rec.best_placement??'—'}</span><span class="badge acc">${usd(rec.prize_usd)}</span></div>`:'';
+  $('subs').innerHTML=subs.length?subs.map(s=>{const st=String(s.status||'').toLowerCase();const cls=['finished','scored','passed','placed'].includes(st)?'ok':['failed','rejected'].includes(st)?'bad':'acc';return `<div class="item"><div class="spread"><div class="t">${esc(s.bountyTitle||s.slug)}</div><div class="row tight"><span class="badge ${cls}">${esc(s.status||'?')}</span>${s.pinned?'<span class="badge ok">📌</span>':''}${s.rank!=null?`<span class="badge">#${s.rank}</span>`:''}</div></div><div class="m">${esc(s.title||'')} · ${wib(s.at)} · ${ago(s.at)}${s.older?' · +'+s.older+' lama':''}</div>${s.error?`<div class="x">${esc(s.error)}</div>`:''}</div>`}).join(''):'<div class="empty">Belum ada submission.</div>';
+  const rm=j.rankMonitor;
+  $('rankUpd').textContent=rm?'realtime '+wib(rm.updated):'';
+  $('ranks').innerHTML=rm&&(rm.bounties||[]).length?rm.bounties.map(b=>{
+    const rk=b.finalDiff?`<span class="badge acc">FINAL SET</span>`:(b.rank!=null?`<span class="badge ${b.rank<=10?'ok':'warn'}">#${b.rank}${b.field?'/'+b.field:''}</span>`:'<span class="badge">menunggu judge</span>');
+    return `<div class="item"><div class="spread"><div class="t"><a href="https://make.fun/bounty/${encodeURIComponent(b.slug)}" target="_blank" rel="noopener" style="text-decoration:none">${esc(b.slug)}</a></div><div class="row tight">${b.slot?`<span class="badge">A${esc(b.slot)}</span>`:''}${rk}${b.pinned?'<span class="badge ok">📌</span>':''}${b.efficiencyEligible===false?'<span class="badge warn">eff ✗</span>':b.efficiencyEligible?'<span class="badge ok">eff ✓</span>':''}</div></div><div class="m">${b.ourScore!=null?'skor '+num(b.ourScore):''}${b.beatScore!=null?' · lawan #'+b.beatRank+' ('+num(b.beatScore)+')':''}${b.nextJudgeAt?' · judge '+wib(b.nextJudgeAt):''}</div></div>`;
+  }).join(''):'<div class="empty">Belum ada rank.</div>';
+  const lv=j.live||{};
+  $('src').textContent=`@${j.handle||'ariaeren'} · ${j.entryCount||0} entri · REALTIME make.fun API — entri ${lv.entriesAt?ago(lv.entriesAt):'—'} · notifikasi ${lv.notificationsAt?ago(lv.notificationsAt):'—'} · board 60 dtk · auto-refresh 5 dtk · baca-saja`;
+}
+function render(j){
+  STATE=j;
+  const agents=j.agents||[], n=agents.filter(x=>x.running).length, cool=agents.filter(x=>x.status==='Cooldown').length;
+  $('handle').textContent=j.handle||'ariaeren';
+  $('pill').className='pill '+(n?'ok':cool?'warn':'');
+  $('pill').innerHTML=`<span class="dot"></span> ${esc(n?n+' aktif':cool?cool+' cooldown':'Idle')}`;
+  $('nAgents').textContent=agents.length;
+  $('nBounties').textContent=(j.bounties||[]).length;
+  const se=$('statusExtra'); if(se) se.textContent=`${n}/${agents.length} aktif · ${(j.bounties||[]).length} bounty · ${K(j.tokens?.total?.tok||0)} token`;
+  if($('termSlot')) termSlots();
+  renderAlerts(j);renderAgents(j);renderBounties(j);renderTokens(j);renderCoord(j);renderMore(j);
+}
+
+// ---------- full session drawer ----------
+let DRAWER={slot:null,session:null,data:null,filter:'all',q:'',maxChars:20000,limit:250};
+const drawer=$('drawer'),scrim=$('scrim');
+function openDrawer(slot){
+  DRAWER={slot:String(slot),session:null,data:null,filter:'all',q:'',maxChars:20000,limit:250};
+  $('dSearch').value='';
+  document.querySelectorAll('.chip[data-f]').forEach(c=>c.classList.toggle('on',c.dataset.f==='all'));
+  drawer.classList.add('on');scrim.classList.add('on');drawer.setAttribute('aria-hidden','false');
+  document.body.style.overflow='hidden';
+  try{history.replaceState(null,'','#session='+slot)}catch{}
+  $('dTitle').textContent=`Sesi Agent ${slot}`;
+  $('dSub').textContent='Memuat transkrip…';
+  $('dBody').innerHTML='<div class="empty">Memuat sesi penuh…</div>';
+  loadSession();
+}
+function closeDrawer(){drawer.classList.remove('on');scrim.classList.remove('on');drawer.setAttribute('aria-hidden','true');document.body.style.overflow='';try{history.replaceState(null,'',location.pathname)}catch{}}
+$('dClose').onclick=closeDrawer;scrim.onclick=closeDrawer;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
+async function loadSession(){
+  const slot=DRAWER.slot;if(!slot)return;
+  const q=new URLSearchParams({maxChars:String(DRAWER.maxChars)});
+  if(DRAWER.session)q.set('session',DRAWER.session);
+  if(DRAWER.limit>0)q.set('limit',String(DRAWER.limit));
+  $('dReload').textContent='Memuat…';
+  try{
+    const r=await fetch('/api/agent/'+encodeURIComponent(slot)+'/session?'+q.toString(),{cache:'no-store'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    DRAWER.data=await r.json();
+    if(DRAWER.data.session)DRAWER.session=DRAWER.data.session.id;
+    renderSessionHead();renderTranscript();
+  }catch(e){
+    $('dSub').textContent='Gagal memuat: '+e.message;
+    $('dBody').innerHTML='<div class="empty">Gagal memuat sesi. Coba “Muat ulang”.</div>';
+  }finally{$('dReload').textContent='Muat ulang'}
+}
+function renderSessionHead(){
+  const d=DRAWER.data,s=d.session,cs=d.counts||{};
+  if(!s){$('dSub').textContent='Tidak ada sesi untuk slot ini.';return}
+  const t=s.tokens||{};
+  let model='';try{const m=JSON.parse(s.model||'{}');model=(m.providerID?m.providerID+'/':'')+(m.id||'')}catch{model=s.model||''}
+  $('dTitle').innerHTML=`Sesi Agent ${esc(DRAWER.slot)} ${s.archived?'<span class="badge">arsip</span>':'<span class="badge ok">aktif</span>'}`;
+  const shown=(d.messages||[]).length, all=cs.messages||0;
+  $('dSub').innerHTML=`${esc(s.title||'')} · <span class="mono">${esc(model)}</span> · ${shown<all?`<b>${shown}/${all}</b> pesan`:`${all} pesan`} / ${cs.parts||0} bagian · ${K(tokOf(t))} token${t.cache_read?' · cache '+K(t.cache_read):''} · ${wib(new Date(s.updated||0).toISOString())}${cs.truncated?' · '+cs.truncated+' bagian dipotong':''}`;
+  const allBtn=$('dAllBtn');
+  if(shown<all){allBtn.style.display='';allBtn.textContent='Muat semua '+all;allBtn.onclick=()=>{DRAWER.limit=0;loadSession()}}
+  else allBtn.style.display='none';
+  const sel=$('dSession');
+  sel.innerHTML=(d.sessions||[]).map(x=>`<option value="${esc(x.id)}"${x.id===s.id?' selected':''}>${x.archived?'[arsip] ':'[aktif] '}${wib(new Date(x.updated||0).toISOString())} · ${K(tokOf(x.tokens))} tok</option>`).join('');
+  sel.onchange=()=>{DRAWER.session=sel.value;loadSession()};
+}
+function matchFilter(m){
+  const f=DRAWER.filter;
+  if(f==='text')return (m.parts||[]).some(p=>p.kind==='text')||m.type==='user';
+  if(f==='tool')return (m.parts||[]).some(p=>p.kind==='tool');
+  if(f==='reason')return (m.parts||[]).some(p=>p.kind==='reasoning');
+  return true;
+}
+function preview(s,n){return String(s||'').replace(/\s+/g,' ').trim().slice(0,n||120)}
+function partHTML(p){
+  if(p.kind==='text')return `<div class="txt">${esc(p.text)}</div>`;
+  if(p.kind==='reasoning')return `<details class="reason"><summary>🧠 Reasoning <span class="muted tiny">${K(p.text.length)} char</span><span class="pv">${esc(preview(p.text,110))}</span></summary><div class="inner"><div class="txt">${esc(p.text)}</div></div></details>`;
+  if(p.kind==='tool'){
+    const st=p.status||'';
+    let io=null;try{io=JSON.parse(p.input||'')}catch{}
+    const pv=preview((io&&(io.command||io.path||io.filePath||io.pattern||io.url||io.description))||p.title||p.output||p.input,140);
+    return `<details class="tool"><summary><span class="tname">${esc(p.tool)}</span><span class="st ${esc(st)}">${esc(st||'—')}</span>${p.durationMs!=null?`<span class="muted tiny">${p.durationMs} ms</span>`:''}<span class="pv mono">${esc(pv)}</span></summary><div class="inner io">${p.input?`<div class="lbl">input${p.inputTruncated?' (dipotong)':''}</div><pre>${esc(p.input)}</pre>`:''}${p.output?`<div class="lbl">output${p.outputTruncated?' (dipotong)':''}</div><pre>${esc(p.output)}</pre>`:''}${!p.input&&!p.output?'<div class="muted small">tidak ada input/output</div>':''}</div></details>`;
+  }
+  return `<div class="txt">${esc(p.text||'')}</div>`;
+}
+function renderTranscript(){
+  const d=DRAWER.data;if(!d)return;
+  const totalMsgs=(d.counts||{}).messages||0;
+  const shown=(d.messages||[]).length;
+  const notice=(DRAWER.limit>0&&totalMsgs>shown)?`<div class="alert" style="margin-bottom:10px;align-items:center"><b>ℹ️</b><div>Menampilkan <b>${shown}</b> pesan terakhir dari <b>${totalMsgs}</b>. <button class="btn sm" id="dAll" style="margin-left:6px">Muat semua ${totalMsgs} pesan</button></div></div>`:'';
+  const q=DRAWER.q.trim().toLowerCase();
+  let msgs=(d.messages||[]);
+  msgs=msgs.filter(m=>matchFilter(m));
+  if(q)msgs=msgs.filter(m=>{
+    const blob=[m.text||'',...(m.parts||[]).map(p=>[p.kind,p.tool||'',p.title||'',p.text||'',p.input||'',p.output||''].join(' '))].join('\n').toLowerCase();
+    return blob.includes(q);
+  });
+  if(!msgs.length){$('dBody').innerHTML=notice+`<div class="empty">Tidak ada isi yang cocok${q?' untuk “'+esc(DRAWER.q)+'”':''}.</div>`;if($('dAll'))$('dAll').onclick=()=>{DRAWER.limit=0;loadSession()};return}
+  const roleName={user:'user',assistant:'assistant',system:'system',compaction:'compaction',synthetic:'synthetic',idle:'idle'};
+  $('dBody').innerHTML=notice+msgs.map(m=>{
+    const tk=m.tokens?`${K((m.tokens.input||0)+(m.tokens.output||0)+(m.tokens.reasoning||0))} tok`: '';
+    const parts=(m.parts||[]).map(partHTML).join('');
+    const txt=m.text?`<div class="txt">${esc(m.text)}</div>`:'';
+    return `<div class="msg ${esc(m.type||'')}"><div class="mhead"><span class="role">${esc(roleName[m.type]||m.type||'?')}</span><span>${m.at?wib(new Date(m.at).toISOString()):''}</span>${m.finish?`<span class="badge">${esc(m.finish)}</span>`:''}<span class="tk">${tk}</span></div>${txt}${parts||(!txt?'<div class="muted small">(tanpa isi)</div>':'')}</div>`;
+  }).join('');
+  if($('dAll'))$('dAll').onclick=()=>{DRAWER.limit=0;loadSession()};
+  const body=$('dBody');
+  if(DRAWER.autoscroll!==false)body.scrollTop=body.scrollHeight;
+}
+$('dSearch').oninput=e=>{DRAWER.q=e.target.value;renderTranscript()};
+document.querySelectorAll('.chip[data-f]').forEach(c=>c.onclick=()=>{
+  document.querySelectorAll('.chip[data-f]').forEach(x=>x.classList.toggle('on',x===c));
+  DRAWER.filter=c.dataset.f;renderTranscript();
+});
+$('dReload').onclick=loadSession;
+// event delegation
+document.addEventListener('click',e=>{
+  const s=e.target.closest('[data-session]');
+  if(s){openDrawer(s.dataset.session);return}
+  const l=e.target.closest('[data-livetab]');
+  if(l){document.querySelector('.tab[data-tab="agents"]').click();setTimeout(()=>document.getElementById('live')?.scrollIntoView({behavior:'smooth',block:'start'}),80);return}
+});
+
+// ---------- terminal (Linux-style session) ----------
+const TERM={slot:'all',data:null,allData:null,live:true,all:false,busy:false,first:true};
+const TERM_CAP=(s,n)=>{s=String(s??'');return s.length>n?s.slice(0,n)+`\n… (+${s.length-n} char)` : s;};
+function termModel(x){try{const m=JSON.parse(x.model||'{}');return (m.providerID?m.providerID+'/':'')+(m.id||m.modelID||'')}catch{return x.model||''}}
+function termSlots(){
+  const ag=(STATE&&STATE.agents)||[];
+  const sel=$('termSlot'); if(!sel) return;
+  const slots=ag.length?ag.map(a=>({slot:a.slot,role:a.role,running:a.running})):[1,2,3,4].map(n=>({slot:n,role:'',running:false}));
+  const sig=slots.map(x=>x.slot+':'+(x.running?1:0)).join(',');
+  if(sel.dataset.sig!==sig){
+    sel.dataset.sig=sig;
+    sel.innerHTML=`<option value="all">Semua agent</option>`+slots.map(x=>`<option value="${esc(x.slot)}">Agent ${esc(x.slot)}${x.role?' · '+esc(x.role):''}${x.running?' ●':''}</option>`).join('');
+    if(!TERM.slot) TERM.slot='all';
+    sel.value=TERM.slot;
+    sel.onchange=()=>{TERM.slot=sel.value;TERM.data=null;TERM.allData=null;TERM.first=true;updateTermMode();termLoad()};
+  }
+  updateTermMode();
+}
+function updateTermMode(){
+  const all=TERM.slot==='all';
+  const m=$('termMulti'), s=$('termSingle'), a=$('termAll');
+  if(m) m.style.display=all?'':'none';
+  if(s) s.style.display=all?'none':'';
+  if(a) a.style.display=all?'none':'';
+  const meta=$('termMeta');
+  if(all&&meta) meta.textContent='semua agent · 4 terminal';
+}
+function termInit(){ termSlots(); updateTermMode(); if(!TERM.data&&!TERM.allData) termLoad(); }
+function termInput(x){try{return JSON.parse(x.input||'{}')}catch{return {}}}
+function updateLiveBtn(){const b=$('termLive');if(!b)return;b.classList.toggle('on',TERM.live);b.textContent=TERM.live?'● Live':'○ Pause';}
+function termHTML(d,slot,opt={}){
+  if(d&&d.note) return `<div class="tl dim">${esc(d.note)}</div>`;
+  const capT=opt.capText||2400, capR=opt.capReason||1400, capO=opt.capOut||2600;
+  const sess=(d&&d.session)||{};
+  const prompt=`ariaeren@agent-${slot}`;
+  const out=[];
+  out.push(`<div class="tl dim">Last login: ${esc(wib(new Date(sess.created||Date.now()).toISOString()))} · session ${esc(String(sess.id||'').slice(0,18))} · ${esc(termModel(sess))}</div>`);
+  for(const m of ((d&&d.messages)||[])){
+    if(m.type==='user'){
+      out.push(`<div class="tl"><span class="tp">${prompt}:~$</span> <span class="cmd">makefun start ${esc(String(sess.title||'').replace(/^agent-\d+\s+/,''))}</span></div>`);
+      const txt=TERM_CAP(String(m.text||'').trim(),capT);
+      if(txt) out.push(`<div class="tl user"># ${esc(txt).replace(/\n/g,'\n# ')}</div>`);
+      continue;
+    }
+    for(const p of (m.parts||[])){
+      if(p.kind==='text') out.push(`<div class="tl agent">[agent] ${esc(TERM_CAP(p.text,capT))}</div>`);
+      else if(p.kind==='reasoning') out.push(`<div class="tl dim">[think] ${esc(TERM_CAP(p.text,capR))}</div>`);
+      else if(p.kind==='tool'){
+        const io=termInput(p);
+        let cmd='';
+        if(['shell','bash','execute'].includes(p.tool)) cmd=io.command||io.description||p.tool;
+        else if(p.tool==='read') cmd='cat '+(io.path||io.filePath||'');
+        else if(p.tool==='write'||p.tool==='edit') cmd=p.tool+' '+(io.path||io.filePath||'');
+        else cmd=p.tool+' '+preview(JSON.stringify(io),100);
+        out.push(`<div class="tl"><span class="tp">${prompt}:~$</span> <span class="cmd">${esc(cmd)}</span></div>`);
+        const st=p.status||'';
+        if(p.output) out.push(`<div class="tl ${st==='error'||st==='failed'?'err':'out'}">${esc(TERM_CAP(p.output,capO))}</div>`);
+        else if(st&&st!=='completed') out.push(`<div class="tl ${st==='running'||st==='pending'?'warn':'err'}">[${esc(st)}]</div>`);
+      }
+    }
+  }
+  out.push(`<div class="tl"><span class="tp">${prompt}:~$</span> <span class="cursor"></span></div>`);
+  return out.join('');
+}
+function renderTerm(){
+  const d=TERM.data; if(!d) return;
+  const slot=TERM.slot||'?', sess=d.session||{};
+  const b=$('termBody'); if(!b) return;
+  const stick=TERM.first!==false || (b.scrollHeight-b.scrollTop-b.clientHeight<48);
+  b.innerHTML=termHTML(d,slot);
+  if(stick) b.scrollTop=b.scrollHeight;
+  TERM.first=false;
+  $('termTitle').textContent=`Command Prompt — ariaeren@agent-${slot}`;
+  const t=sess.tokens||{}; const tok=(t.input||0)+(t.output||0)+(t.reasoning||0);
+  $('termMeta').textContent=`${(d.counts||{}).returned||(d.messages||[]).length}/${(d.counts||{}).messages||0} pesan · ${K(tok)} token · ${sess.archived?'arsip':'aktif'}`;
+  $('termAll').textContent=TERM.all?'Semua dimuat':'Muat semua';
+}
+function renderAll(list){
+  const grid=$('termMulti'); if(!grid) return;
+  const slots=list&&list.length?list:((STATE&&STATE.agents)||[]).map(a=>String(a.slot));
+  const use=slots.length?slots:['1','2','3','4'];
+  grid.innerHTML=use.map(n=>{
+    const d=TERM.allData&&TERM.allData[n];
+    const body=d?termHTML(d,n,{capText:1200,capReason:700,capOut:1200}):'<div class="tl dim">memuat…</div>';
+    return `<div class="termwin"><div class="tb termtb"><span class="ico">▣</span><span class="ttl">Command Prompt — ariaeren@agent-${esc(n)}</span><button class="termfocus" data-termfocus="${esc(n)}" title="Fokus ke agent ini">⤢</button><span class="wbtn">_</span><span class="wbtn x">×</span></div><div class="termbody" id="termBody-${esc(n)}">${body}</div></div>`;
+  }).join('');
+  for(const n of use){const b=$('termBody-'+n); if(b) b.scrollTop=b.scrollHeight;}
+  const meta=$('termMeta'); if(meta) meta.textContent=`semua agent · ${use.length} terminal`;
+}
+async function loadOne(silent){
+  const slot=String(TERM.slot||'1');
+  if(!silent){ const a=$('termAll'); if(a) a.textContent='Memuat…'; }
+  try{
+    const q=new URLSearchParams({maxChars:'6000'});
+    if(!TERM.all) q.set('limit','120');
+    const r=await fetch(`/api/agent/${encodeURIComponent(slot)}/session?`+q.toString(),{cache:'no-store'});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    TERM.data=await r.json();
+    renderTerm();
+  }catch(e){
+    const b=$('termBody'); if(b) b.innerHTML=`<div class="tl err">fetch failed: ${esc(e.message)}</div><div class="tl"><span class="tp">ariaeren@agent-${esc(slot)}:~$</span> <span class="cursor"></span></div>`;
+    const m=$('termMeta'); if(m) m.textContent='gagal memuat';
+  }
+}
+async function loadAll(silent){
+  const ag=(STATE&&STATE.agents)||[];
+  const list=ag.length?ag.map(a=>String(a.slot)):['1','2','3','4'];
+  const results=await Promise.all(list.map(async n=>{
+    try{
+      const r=await fetch(`/api/agent/${encodeURIComponent(n)}/session?limit=40&maxChars=2500`,{cache:'no-store'});
+      return [n, r.ok?await r.json():null];
+    }catch{ return [n,null]; }
+  }));
+  TERM.allData=Object.fromEntries(results);
+  renderAll(list);
+}
+async function termLoad(silent){
+  if(TERM.busy) return; TERM.busy=true;
+  try{ if(TERM.slot==='all') await loadAll(silent); else await loadOne(silent); }
+  finally{ TERM.busy=false; if(!silent){ const a=$('termAll'); if(a) a.textContent=TERM.all?'Semua dimuat':'Muat semua'; } }
+}
+$('termLive')&&($('termLive').onclick=()=>{TERM.live=!TERM.live;updateLiveBtn();if(TERM.live)termLoad()});
+$('termAll')&&($('termAll').onclick=()=>{TERM.all=true;TERM.live=true;updateLiveBtn();termLoad()});
+$('termClear')&&($('termClear').onclick=()=>{
+  TERM.live=false;updateLiveBtn();
+  if(TERM.slot==='all'){
+    document.querySelectorAll('[id^="termBody-"]').forEach(b=>b.innerHTML='<div class="tl dim">screen cleared · tekan ● Live</div>');
+  } else { const b=$('termBody'); if(b)b.innerHTML='<div class="tl dim">screen cleared · tekan ● Live untuk melanjutkan</div>'; }
+});
+document.addEventListener('click',e=>{
+  const f=e.target.closest('[data-termfocus]');
+  if(f){ const sel=$('termSlot'); if(sel){ sel.value=f.dataset.termfocus; sel.dispatchEvent(new Event('change')); } }
+});
+
+// ---------- load loop ----------
+
+let busy=false;
+async function load(){
+  if(busy)return;busy=true;const btn=$('refresh');btn.style.opacity='.4';
+  try{
+    const r=await fetch('/api/view',{cache:'no-store'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    render(await r.json());
+    if(document.getElementById('pane-terminal')?.classList.contains('on') && TERM.live && !TERM.busy) termLoad(true);
+  }catch(e){
+    $('pill').className='pill bad';$('pill').innerHTML='<span class="dot"></span> gagal memuat';
+    $('alerts').innerHTML=`<div class="alert bad"><b>⛔</b><div>Data live gagal dimuat: ${esc(e.message)}. Menampilkan data terakhir.</div></div>`;
+  }finally{busy=false;btn.style.opacity='';setTimeout(load,5000)}
+}
+$('refresh').onclick=()=>{ if(DRAWER.data)loadSession(); else load(); if(document.getElementById('pane-terminal')?.classList.contains('on')) termLoad(); };
+const goAgents=()=>{document.querySelector('.tab[data-tab="agents"]')?.click();window.scrollTo({top:0,behavior:'smooth'})};
+if($('startBtn'))$('startBtn').onclick=goAgents;
+if($('taskBtn'))$('taskBtn').onclick=goAgents;
+load();
+(function(){const h=location.hash.slice(1);const m=/^session=(\d+)/.exec(h);if(m){setTimeout(()=>openDrawer(m[1]),350);return}const t=['bounties','tokens','coord','more','terminal'].includes(h)?h:null;if(t)setTimeout(()=>document.querySelector('.tab[data-tab="'+t+'"]')?.click(),250)})();
+</script>
+</body></html>

@@ -1,0 +1,36 @@
+# runtime / secrets — never commit
+.env
+.env.*
+!.env.example
+*.log
+node_modules/
+models-dev.json
+tools/kit/
+
+# agent runtime state
+agent/agents-state.json
+agent/directives.json
+agent/coordinator-context.json
+agent/coordinator-session.txt
+agent/coordinator-model.txt
+agent/rank-monitor.json
+agent/strategy.json
+agent/activity.jsonl
+agent/claims.json
+agent/scoregap.json
+agent/lessons.jsonl
+agent/lessons-state.json
+agent/grade-history.jsonl
+agent/open-bounties.json
+agent/opportunities.json
+agent/status.json
+agent/sessions.json
+agent/session-bounties.json
+agent/.nudge-*
+agent/slots/
+agent/archive/pipeline/*.tmp
+
+# local scratch
+*.tar.gz
+*.out
+.pm2/
